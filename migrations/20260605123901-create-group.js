@@ -13,10 +13,22 @@ module.exports = {
         type: Sequelize.STRING
       },
       classLevelId: {
-        type: Sequelize.INTEGER
+        type: Sequelize.INTEGER,
+         references: {
+          model: 'ClassLevels',
+          key: 'id'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'CASCADE'
       },
       roomId: {
-        type: Sequelize.INTEGER
+        type: Sequelize.INTEGER,
+         references: {
+          model: 'Rooms',
+          key: 'id'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'CASCADE'
       },
       capacity: {
         type: Sequelize.INTEGER

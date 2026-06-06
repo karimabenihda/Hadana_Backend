@@ -9,11 +9,38 @@ module.exports = {
         primaryKey: true,
         type: Sequelize.INTEGER
       },
-      childId: {
-        type: Sequelize.INTEGER
+        childId: {
+        allowNull: false,
+        autoIncrement: false,
+        primaryKey: true,
+        type: Sequelize.INTEGER,
+        references: {
+          model: 'Children',
+          key: 'userId'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'CASCADE'
+      },
+       parentId: {
+        allowNull: false,
+        autoIncrement: false,
+        primaryKey: true,
+        type: Sequelize.INTEGER,
+        references: {
+          model: 'Parent',
+          key: 'userId'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'CASCADE'
       },
       classLevelId: {
-        type: Sequelize.INTEGER
+        type: Sequelize.INTEGER,
+        references: {
+          model: 'ClassLevels',
+          key: 'id'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'CASCADE'
       },
       issueDate: {
         type: Sequelize.DATE

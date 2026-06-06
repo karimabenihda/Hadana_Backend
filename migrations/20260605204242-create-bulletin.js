@@ -10,10 +10,22 @@ module.exports = {
         type: Sequelize.INTEGER
       },
       educatorId: {
-        type: Sequelize.INTEGER
+        type: Sequelize.INTEGER,
+         references: {
+          model: 'Educators',
+          key: 'userId'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'CASCADE'
       },
       childId: {
-        type: Sequelize.INTEGER
+        type: Sequelize.INTEGER,
+         references: {
+          model: 'Children',
+          key: 'userId'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'CASCADE'
       },
       skill: {
         type: Sequelize.STRING

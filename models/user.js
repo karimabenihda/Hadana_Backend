@@ -10,6 +10,7 @@ const Parent=require("./parent")
 
 const Document=require('./document')
 const Message=require('./message')
+const Absence=require('./absence')
 
 
 
@@ -25,6 +26,7 @@ User.hasMany(models.Parent,{foreignKey:'userId'});
 
 User.hasMany(models.Document,{foreignKey:'userId'});
 User.hasMany(models.Message,{foreignKey:'userId'});
+User.hasMany(models.Absence,{foreignKey:'userId'});
 
 
 

@@ -15,8 +15,8 @@ module.exports = (sequelize, DataTypes) => {
   }
   }
   Child.init({
-    parentId: DataTypes.INTEGER,
     userId: DataTypes.INTEGER,
+    parentId: DataTypes.INTEGER,
     birthDate: DataTypes.DATE,
     gender: DataTypes.STRING,
     enrollmentDate: DataTypes.DATE,
@@ -34,4 +34,3 @@ module.exports = (sequelize, DataTypes) => {
     modelName: 'Child',
   });
   return Child;
-};

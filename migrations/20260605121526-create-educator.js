@@ -3,23 +3,35 @@
 module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable('Educators', {
-      id: {
+       userId: {
         allowNull: false,
-        autoIncrement: true,
+        autoIncrement: false,
         primaryKey: true,
-        type: Sequelize.INTEGER
+        type: Sequelize.INTEGER,
+        references: {
+          model: 'Users',
+          key: 'id'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'CASCADE'
       },
-      userId: {
-        type: Sequelize.INTEGER
+      planingId :{
+        type: Sequelize.INTEGER,
+        references: {
+          model: 'Plannings',
+          key: 'id'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'CASCADE'
       },
       phone: {
         type: Sequelize.STRING
       },
+      birthDate:{
+        type: Sequelize.DATE
+      },
       speciality: {
         type: Sequelize.STRING
-      },
-      experienceYears: {
-        type: Sequelize.INTEGER
       },
       salary: {
         type: Sequelize.DECIMAL
