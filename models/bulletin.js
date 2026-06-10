@@ -11,7 +11,7 @@ module.exports = (sequelize, DataTypes) => {
   
     
     static associate(models) {
-Bulletin.belongs(models.Child, { foreignKey: 'childId' });
+Bulletin.belongsTo(models.Child, { foreignKey: 'childId' });
 Bulletin.belongsTo(models.Educator, { foreignKey: 'educatorId' })
     }
   }

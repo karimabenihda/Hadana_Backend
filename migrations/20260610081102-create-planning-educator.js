@@ -2,47 +2,32 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.createTable('Educators', {
-       userId: {
+    await queryInterface.createTable('PlanningEducators', {
+      id: {
         allowNull: false,
-        autoIncrement: false,
+        autoIncrement: true,
         primaryKey: true,
-        type: Sequelize.INTEGER,
-        references: {
-          model: 'Users',
-          key: 'id'
-        },
-        onUpdate: 'CASCADE',
-        onDelete: 'CASCADE'
+        type: Sequelize.INTEGER
       },
-      planingId :{
+      planningId: {
         type: Sequelize.INTEGER,
-        references: {
+           references: {
           model: 'Plannings',
           key: 'id'
         },
         onUpdate: 'CASCADE',
         onDelete: 'CASCADE'
       },
-      phone: {
-        type: Sequelize.STRING
+       educatorId: {
+        type: Sequelize.INTEGER,
+         references: {
+          model: 'Educators',
+          key: 'userId'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'CASCADE'
       },
-      birthDate:{
-        type: Sequelize.DATE
-      },
-      speciality: {
-        type: Sequelize.STRING
-      },
-      salary: {
-        type: Sequelize.DECIMAL
-      },
-      status: {
-        type: Sequelize.STRING
-      },
-      hireDate: {
-        type: Sequelize.DATE
-      },
-      image: {
+      role: {
         type: Sequelize.STRING
       },
       createdAt: {
@@ -56,6 +41,6 @@ module.exports = {
     });
   },
   async down(queryInterface, Sequelize) {
-    await queryInterface.dropTable('Educators');
+    await queryInterface.dropTable('PlanningEducators');
   }
 };

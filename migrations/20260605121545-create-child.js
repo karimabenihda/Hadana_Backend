@@ -18,12 +18,22 @@ module.exports = {
       parentId: {
         type: Sequelize.INTEGER,
         references: {
-          model: 'Users',
+          model: 'Parents',
+          key: 'userId'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'CASCADE'
+      },
+      groupId: {
+        type: Sequelize.INTEGER,
+        references: {
+          model: 'Groups',
           key: 'id'
         },
         onUpdate: 'CASCADE',
         onDelete: 'CASCADE'
       },
+
       birthDate: {
         type: Sequelize.DATE
       },

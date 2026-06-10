@@ -5,8 +5,8 @@ module.exports = (sequelize, DataTypes) => {
   class Planning extends Model {
   
     static associate(models) {
+      Planning.belongsToMany(models.Educator, { through: models.PlanningEducator, foreignKey: 'planningId', otherKey: 'educatorId' });
       Planning.belongsTo(models.Group, { foreignKey: 'groupId' });
-      Planning.belongsTo(models.Educator, { foreignKey: 'educatorId' });
       Planning.belongsTo(models.Room, { foreignKey: 'roomId' });
     }
   }

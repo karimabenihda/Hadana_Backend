@@ -41,7 +41,9 @@ User.hasMany(models.Absence,{foreignKey:'userId'});
     password: DataTypes.STRING,
     role: DataTypes.STRING,
     activate: DataTypes.BOOLEAN,
-    image: DataTypes.STRING
+    verificationToken:DataTypes.STRING,
+    verificationTokenExpiry:DataTypes.DATE,
+  
   }, {
     sequelize,
     modelName: 'User',

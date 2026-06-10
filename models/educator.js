@@ -5,15 +5,15 @@ module.exports = (sequelize, DataTypes) => {
   class Educator extends Model {
     
     static associate(models) {
-      Educator.belongsTo(models.User, { foreignKey: 'userId' });
-      Educator.hasMany(models.Planning, { foreignKey: 'educatorId' });
-      Educator.hasMany(models.Bulletin, { foreignKey: 'educatorId' });
-      Educator.belongsToMany(models.Group, { through: 'GroupEducators' });
+    Educator.belongsTo(models.User, { foreignKey: 'userId' });
+    Educator.belongsToMany(models.Planning, { through: models.PlanningEducator, foreignKey: 'educatorId', otherKey: 'planningId'});    
+    Educator.hasMany(models.Bulletin, { foreignKey: 'educatorId' });
+    Educator.belongsToMany(models.Group, { through: models.EducatorGroup,foreignKey: 'educatorId',otherKey: 'groupId'});
     }
   }
   Educator.init({
     userId: DataTypes.INTEGER,
-    planingId:DataTypes.INTEGER,
+    // planingId:DataTypes.INTEGER,
     phone: DataTypes.STRING,
     birthDate:DataTypes.DATE,
     speciality: DataTypes.STRING,

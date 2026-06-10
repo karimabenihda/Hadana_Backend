@@ -6,10 +6,10 @@ module.exports = (sequelize, DataTypes) => {
  
     static associate(models) {
       Group.hasMany(models.Child, { foreignKey: 'groupId' });
-      Group.belongsTo(models.ClassLevel, { foreignKey: 'classlevelId' });
+      Group.belongsTo(models.ClassLevel, { foreignKey: 'classLevelId' });
       Group.belongsTo(models.Room, { foreignKey: 'roomId' });
       Group.hasMany(models.Planning, { foreignKey: 'groupId' });
-      Group.belongsToMany(models.Educator, { through: 'GroupEducators' });
+      Group.belongsToMany(models.Educator, { through: 'EducatorGroups' });
     }
   }
   Group.init({

@@ -9,15 +9,6 @@ module.exports = {
         primaryKey: true,
         type: Sequelize.INTEGER
       },
-      educatorId: {
-        type: Sequelize.INTEGER,
-         references: {
-          model: 'Educators',
-          key: 'userId'
-        },
-        onUpdate: 'CASCADE',
-        onDelete: 'CASCADE'
-      },
       groupId: {
         type: Sequelize.INTEGER,
          references: {

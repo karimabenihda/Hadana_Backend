@@ -1,19 +1,33 @@
 require("dotenv").config();
-const express=require("express");
-const sql = require("./config/db")
-const app =express();
+const express = require("express");
+const router = require("./routes/authRoutes");
+const userRouter = require("./routes/userRoutes");
+const { sequelize } = require("./models");
 
-const PORT=process.env.PORT
+// test DB connection
+sequelize.authenticate()
+  .then(() => console.log("✅ Database connected"))
+  .catch(err => console.error("❌ Database connection failed:", err.message));
+
+const app = express();
+
+app.use(express.json());
+app.use("/api/auth", router);
+app.use("/api/users", userRouter);
 
 
-const requestHandler=async(req,res)=>{
-    const result =await sql`SELECT version()`;
-    const {version}=result[0];
-    res.writeHead(200, { "Content-Type": "text/plain" });
-    res.end(version);
-    
-}
 
-app.listen(PORT,()=>{
-    console.log(`server is running on port ${PORT}`);
+
+const PORT = process.env.PORT || 8000;
+
+// test route
+app.get("/", (req, res) => {
+  res.json({
+    message: "Hadana API is running 🚀",
+    url: `http://localhost:${PORT}`
+  });
+});
+
+app.listen(PORT, () => {
+  console.log(`server is running on port ${PORT}`);
 });

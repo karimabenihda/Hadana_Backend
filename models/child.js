@@ -7,16 +7,17 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       Child.belongsTo(models.User, { foreignKey: 'userId' });
       Child.belongsTo(models.Parent, { foreignKey: 'parentId' });
-      Child.belongsTo(models.ClassLevel, { foreignKey: 'classlevelId' });
+      Child.belongsTo(models.ClassLevel, { foreignKey: 'classLevelId' });
       Child.belongsTo(models.Group, { foreignKey: 'groupId' });
       Child.hasMany(models.Payment, { foreignKey: 'childId' });
       Child.hasMany(models.Bulletin, { foreignKey: 'childId' });
     }
   }
-  }
+  
   Child.init({
     userId: DataTypes.INTEGER,
     parentId: DataTypes.INTEGER,
+    groupId: DataTypes.INTEGER,
     birthDate: DataTypes.DATE,
     gender: DataTypes.STRING,
     enrollmentDate: DataTypes.DATE,
@@ -29,8 +30,10 @@ module.exports = (sequelize, DataTypes) => {
     doctorContact: DataTypes.STRING,
     image: DataTypes.STRING,
     classLevelId: DataTypes.INTEGER
-  }, {
+  },
+   {
     sequelize,
     modelName: 'Child',
   });
   return Child;
+}
