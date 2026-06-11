@@ -8,4 +8,4 @@ const {neon}=require("@neondatabase/serverless");
 
 const sql= neon(DATABASE_URL);
 
-module.export=sql
+module.exports = sql

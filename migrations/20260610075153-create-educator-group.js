@@ -2,15 +2,14 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-   await queryInterface.createTable('GroupEducators', {
-  id: {
-    allowNull: false,
-    autoIncrement: true,
-    primaryKey: true,
-    type: Sequelize.INTEGER
-  },
-
-  educatorId: {
+    await queryInterface.createTable('EducatorGroups', {
+      id: {
+        allowNull: false,
+        autoIncrement: true,
+        primaryKey: true,
+        type: Sequelize.INTEGER
+      },
+       educatorId: {
     allowNull: false,
     type: Sequelize.INTEGER,
     references: {
@@ -20,8 +19,7 @@ module.exports = {
     onUpdate: 'CASCADE',
     onDelete: 'CASCADE'
   },
-
-  groupId: {
+        groupId: {
     allowNull: false,
     type: Sequelize.INTEGER,
     references: {
@@ -31,8 +29,7 @@ module.exports = {
     onUpdate: 'CASCADE',
     onDelete: 'CASCADE'
   },
-
-  role: {
+        role: {
     type: Sequelize.ENUM(
       'main_educator',
       'assistant_educator',
@@ -40,37 +37,31 @@ module.exports = {
     ),
     defaultValue: 'assistant_educator'
   },
-
-  startDate: {
-    allowNull: false,
-    type: Sequelize.DATE
-  },
-
-  endDate: {
-    type: Sequelize.DATE
-  },
-
-  status: {
-    type: Sequelize.ENUM(
+      startDate: {
+        type: Sequelize.DATE
+      },
+      endDate: {
+        type: Sequelize.DATE
+      },
+      status: {
+        type: Sequelize.ENUM(
       'active',
       'inactive',
-      'transferred'
+      'on_leave'
     ),
     defaultValue: 'active'
-  },
-
-  createdAt: {
-    allowNull: false,
-    type: Sequelize.DATE
-  },
-
-  updatedAt: {
-    allowNull: false,
-    type: Sequelize.DATE
-  }
-});
+      },
+      createdAt: {
+        allowNull: false,
+        type: Sequelize.DATE
+      },
+      updatedAt: {
+        allowNull: false,
+        type: Sequelize.DATE
+      }
+    });
   },
   async down(queryInterface, Sequelize) {
-    await queryInterface.dropTable('GroupEducators');
+    await queryInterface.dropTable('EducatorGroups');
   }
 };

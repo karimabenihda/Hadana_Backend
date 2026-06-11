@@ -9,8 +9,8 @@ module.exports = (sequelize, DataTypes) => {
   class ClassLevel extends Model {
    
     static associate(models) {
-ClassLevel.hasMany(models.Child,{foreignKey:'classlevelId'})  
-ClassLevel.hasMany(models.Group,{foreignKey:'classlevelId'})
+ClassLevel.hasMany(models.Child,{foreignKey:'classLevelId'})  
+ClassLevel.hasMany(models.Group,{foreignKey:'classLevelId'})
 
 }
   }

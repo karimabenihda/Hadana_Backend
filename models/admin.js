@@ -13,7 +13,9 @@ module.exports = (sequelize, DataTypes) => {
     userId: DataTypes.INTEGER,
     phone: DataTypes.STRING,
     permissions: DataTypes.STRING,
-    status: DataTypes.STRING
+    status: DataTypes.STRING,
+    image: DataTypes.STRING
+
   }, {
     sequelize,
     modelName: 'Admin',

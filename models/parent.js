@@ -14,7 +14,9 @@ module.exports = (sequelize, DataTypes) => {
   Parent.init({
     userId: DataTypes.INTEGER,
     phone: DataTypes.STRING,
-    address: DataTypes.STRING
+    address: DataTypes.STRING,
+    image: DataTypes.STRING
+
   }, {
     sequelize,
     modelName: 'Parent',

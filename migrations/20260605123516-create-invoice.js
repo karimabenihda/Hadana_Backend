@@ -11,9 +11,7 @@ module.exports = {
       },
         childId: {
         allowNull: false,
-        autoIncrement: false,
-        primaryKey: true,
-        type: Sequelize.INTEGER,
+         type: Sequelize.INTEGER,
         references: {
           model: 'Children',
           key: 'userId'
@@ -23,11 +21,9 @@ module.exports = {
       },
        parentId: {
         allowNull: false,
-        autoIncrement: false,
-        primaryKey: true,
         type: Sequelize.INTEGER,
         references: {
-          model: 'Parent',
+          model: 'Parents',
           key: 'userId'
         },
         onUpdate: 'CASCADE',
