@@ -10,7 +10,6 @@ const {
   updateProfile
 } = require("../controllers/userController");
 
-// all routes require authentication
 router.use(authenticate);
 
 router.get("/",            authorize("admin", "educator", "parent"), getUsers);
