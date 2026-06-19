@@ -12,10 +12,24 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   Parent.init({
-    userId: DataTypes.INTEGER,
+    userId: {
+      type: DataTypes.INTEGER,
+      primaryKey: true,
+    },
     phone: DataTypes.STRING,
     address: DataTypes.STRING,
-    image: DataTypes.STRING
+    cin: DataTypes.STRING,
+    cin_fraudscore: DataTypes.FLOAT,
+    cin_validation: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false
+    },
+    image: DataTypes.STRING,
+    image_fraudscore: DataTypes.FLOAT,
+    image_validation: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false
+    }
 
   }, {
     sequelize,

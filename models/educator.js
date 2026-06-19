@@ -13,14 +13,24 @@ module.exports = (sequelize, DataTypes) => {
   }
   Educator.init({
     userId: DataTypes.INTEGER,
-    // planingId:DataTypes.INTEGER,
-    phone: DataTypes.STRING,
+     phone: DataTypes.STRING,
     birthDate:DataTypes.DATE,
     speciality: DataTypes.STRING,
     salary: DataTypes.DECIMAL,
     status: DataTypes.STRING,
     hireDate: DataTypes.DATE,
-    image: DataTypes.STRING
+    cin: DataTypes.STRING,
+    cin_fraudscore: DataTypes.FLOAT,
+    cin_validation: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false
+    },
+    image: DataTypes.STRING,
+    image_fraudscore: DataTypes.FLOAT,
+    image_validation: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false
+    }
   }, {
     sequelize,
     modelName: 'Educator',

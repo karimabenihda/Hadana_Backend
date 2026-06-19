@@ -1,9 +1,34 @@
 const { User, Child, Parent, Group, ClassLevel } = require("../../models");
 const { Op } = require("sequelize");
+const { sendApprovalEmail, sendRejectionEmail } = require("../../utils/sendEmail");
+
+// Helpers to handle notifications
+const notifyStatusUpdate = async (childId, newStatus, reason = "") => {
+  try {
+    const child = await Child.findByPk(childId, {
+      include: [{ 
+        model: Parent, 
+        include: [{ model: User, attributes: ["email"] }] 
+      }]
+    });
+    
+    if (!child || !child.Parent?.User?.email) return;
+
+    const email = child.Parent.User.email;
+    const name = `${child.firstName} ${child.lastName}`;
+
+    if (newStatus === 'active') {
+      await sendApprovalEmail(email, name);
+    } else if (newStatus === 'rejected') {
+      await sendRejectionEmail(email, name, reason || "Dossier incomplet ou manque de place.");
+    }
+  } catch (error) {
+    console.error("Notification Error:", error);
+  }
+};
 
 // ──────────────────────────────────────────────────────────────────────────────
 // GET /api/admin/enfants
-// List all children with associated parent, group and class level info
 // ──────────────────────────────────────────────────────────────────────────────
 const getAllEnfants = async (req, res) => {
   try {
@@ -23,25 +48,25 @@ const getAllEnfants = async (req, res) => {
     if (groupId) where.groupId = groupId;
     if (classLevelId) where.classLevelId = classLevelId;
 
-    const includeUser = {
-      model: User,
-      attributes: ["firstname", "lastname", "email"],
-      where: search
-        ? {
-            [Op.or]: [
-              { firstname: { [Op.like]: `%${search}%` } },
-              { lastname: { [Op.like]: `%${search}%` } },
-            ],
-          }
-        : undefined,
-      required: !!search,
-    };
-
     const { count, rows } = await Child.findAndCountAll({
       where,
       include: [
-        includeUser,
-        { model: Parent, include: [{ model: User, attributes: ["firstname", "lastname", "email"] }] },
+        { 
+          model: Parent, 
+          required: true,
+          include: [{ 
+            model: User, 
+            attributes: ["id", "firstname", "lastname", "email", "phone"],
+            where: search
+              ? {
+                  [Op.or]: [
+                    { firstname: { [Op.like]: `%${search}%` } },
+                    { lastname: { [Op.like]: `%${search}%` } },
+                  ],
+                }
+              : undefined,
+          }] 
+        },
         { model: Group, attributes: ["id", "name"] },
         { model: ClassLevel, attributes: ["id", "label", "minAge", "maxAge", "pricing"] },
       ],
@@ -67,22 +92,16 @@ const getAllEnfants = async (req, res) => {
   }
 };
 
-// ──────────────────────────────────────────────────────────────────────────────
-// GET /api/admin/enfants/:id
-// ──────────────────────────────────────────────────────────────────────────────
 const getEnfantById = async (req, res) => {
   try {
     const child = await Child.findByPk(req.params.id, {
       include: [
-        { model: User, attributes: ["firstname", "lastname", "email"] },
         {
           model: Parent,
           include: [
-            { model: User, attributes: ["firstname", "lastname", "email"] },
+            { model: User, attributes: ["id", "firstname", "lastname", "email", "phone"] },
           ],
         },
-        { model: Group, attributes: ["id", "name", "capacity"] },
-        { model: ClassLevel, attributes: ["id", "label", "minAge", "maxAge", "pricing"] },
       ],
     });
 
@@ -97,14 +116,9 @@ const getEnfantById = async (req, res) => {
   }
 };
 
-// ──────────────────────────────────────────────────────────────────────────────
-// POST /api/admin/enfants
-// Create a new child (the linked User account must already exist)
-// ──────────────────────────────────────────────────────────────────────────────
 const createEnfant = async (req, res) => {
   try {
     const {
-      userId,
       parentId,
       groupId,
       classLevelId,
@@ -121,21 +135,7 @@ const createEnfant = async (req, res) => {
       image,
     } = req.body;
 
-    if (!userId || !parentId) {
-      return res.status(400).json({
-        success: false,
-        message: "userId et parentId sont obligatoires",
-      });
-    }
-
-    // Verify user exists
-    const user = await User.findByPk(userId);
-    if (!user) {
-      return res.status(404).json({ success: false, message: "Utilisateur non trouvé" });
-    }
-
     const child = await Child.create({
-      userId,
       parentId,
       groupId,
       classLevelId,
@@ -163,9 +163,6 @@ const createEnfant = async (req, res) => {
   }
 };
 
-// ──────────────────────────────────────────────────────────────────────────────
-// PUT /api/admin/enfants/:id
-// ──────────────────────────────────────────────────────────────────────────────
 const updateEnfant = async (req, res) => {
   try {
     const child = await Child.findByPk(req.params.id);
@@ -173,7 +170,12 @@ const updateEnfant = async (req, res) => {
       return res.status(404).json({ success: false, message: "Enfant non trouvé" });
     }
 
+    const oldStatus = child.status;
     await child.update(req.body);
+
+    if (req.body.status && req.body.status !== oldStatus) {
+      await notifyStatusUpdate(child.id, req.body.status, req.body.reason);
+    }
 
     return res.status(200).json({
       success: true,
@@ -186,9 +188,6 @@ const updateEnfant = async (req, res) => {
   }
 };
 
-// ──────────────────────────────────────────────────────────────────────────────
-// DELETE /api/admin/enfants/:id
-// ──────────────────────────────────────────────────────────────────────────────
 const deleteEnfant = async (req, res) => {
   try {
     const child = await Child.findByPk(req.params.id);
@@ -208,14 +207,10 @@ const deleteEnfant = async (req, res) => {
   }
 };
 
-// ──────────────────────────────────────────────────────────────────────────────
-// PATCH /api/admin/enfants/:id/status
-// Quick status toggle (active / inactive / suspended)
-// ──────────────────────────────────────────────────────────────────────────────
 const updateEnfantStatus = async (req, res) => {
   try {
-    const { status } = req.body;
-    const allowed = ["active", "inactive", "suspended"];
+    const { status, reason } = req.body;
+    const allowed = ["active", "inactive", "suspended", "pending", "rejected"];
 
     if (!allowed.includes(status)) {
       return res.status(400).json({
@@ -229,7 +224,12 @@ const updateEnfantStatus = async (req, res) => {
       return res.status(404).json({ success: false, message: "Enfant non trouvé" });
     }
 
+    const oldStatus = child.status;
     await child.update({ status });
+
+    if (status !== oldStatus) {
+      await notifyStatusUpdate(child.id, status, reason);
+    }
 
     return res.status(200).json({
       success: true,

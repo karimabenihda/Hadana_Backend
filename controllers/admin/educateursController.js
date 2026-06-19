@@ -36,7 +36,7 @@ const getAllEducateurs = async (req, res) => {
       include: [
         {
           model: User,
-          attributes: ["id", "firstname", "lastname", "email", "activate"],
+          attributes: ["id", "firstname", "lastname", "email", "phone", "activate"],
           where: userWhere,
           required: !!search,
         },
@@ -75,7 +75,7 @@ const getEducateurById = async (req, res) => {
   try {
     const educator = await Educator.findByPk(req.params.id, {
       include: [
-        { model: User, attributes: ["id", "firstname", "lastname", "email", "activate", "createdAt"] },
+        { model: User, attributes: ["id", "firstname", "lastname", "email", "phone", "activate", "createdAt"] },
         { model: Group, attributes: ["id", "name", "capacity", "status"], through: { attributes: [] } },
         { model: Bulletin, attributes: ["id", "createdAt"], limit: 5, order: [["createdAt", "DESC"]] },
       ],
@@ -131,6 +131,7 @@ const createEducateur = async (req, res) => {
       lastname,
       email,
       password: hashedPassword,
+      phone,
       role: "educator",
       activate: true,
     });
@@ -177,6 +178,7 @@ const updateEducateur = async (req, res) => {
         ...(firstname && { firstname }),
         ...(lastname && { lastname }),
         ...(email && { email }),
+        ...(phone && { phone }),
         ...(activate !== undefined && { activate }),
       });
     }

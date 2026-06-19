@@ -5,7 +5,6 @@ module.exports = (sequelize, DataTypes) => {
   class Child extends Model {
     
     static associate(models) {
-      Child.belongsTo(models.User, { foreignKey: 'userId' });
       Child.belongsTo(models.Parent, { foreignKey: 'parentId' });
       Child.belongsTo(models.ClassLevel, { foreignKey: 'classLevelId' });
       Child.belongsTo(models.Group, { foreignKey: 'groupId' });
@@ -15,7 +14,8 @@ module.exports = (sequelize, DataTypes) => {
   }
   
   Child.init({
-    userId: DataTypes.INTEGER,
+    firstName: DataTypes.STRING,
+    lastName: DataTypes.STRING,
     parentId: DataTypes.INTEGER,
     groupId: DataTypes.INTEGER,
     birthDate: DataTypes.DATE,
@@ -29,6 +29,23 @@ module.exports = (sequelize, DataTypes) => {
     medicalNotes: DataTypes.TEXT,
     doctorContact: DataTypes.STRING,
     image: DataTypes.STRING,
+    image_fraudscore: DataTypes.FLOAT,
+    image_validation: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false
+    },
+    birthCertificate: DataTypes.STRING,
+    birthCertificate_fraudscore: DataTypes.FLOAT,
+    birthCertificate_validation: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false
+    },
+    familyBook: DataTypes.STRING,
+    familyBook_fraudscore: DataTypes.FLOAT,
+    familyBook_validation: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false
+    },
     classLevelId: DataTypes.INTEGER
   },
    {

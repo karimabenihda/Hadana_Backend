@@ -71,7 +71,7 @@ const getUser = async (req, res) => {
 // admin can create: parent, educator, admin
 const createUser = async (req, res) => {
   try {
-    const { firstname, lastname, email, password, role } = req.body;
+    const { firstname, lastname, email, password, role,phone } = req.body;
 
     const allowedRoles = ["parent", "educator", "admin"];
     if (!allowedRoles.includes(role)) {
@@ -92,8 +92,9 @@ const createUser = async (req, res) => {
       lastname,
       email,
       password: hashedPassword,
+      phone,
       role,
-      isVerified: true // admin-created users are pre-verified
+      activate: true // admin-created users are pre-verified
     });
 
     const { password: _, ...userWithoutPassword } = user.toJSON();
@@ -112,7 +113,7 @@ const createUser = async (req, res) => {
 const updateUser = async (req, res) => {
   try {
     const targetId = req.params.id;
-    const { firstname, lastname, email, role, password } = req.body;
+    const { firstname, lastname, email, role, password ,phone} = req.body;
 
     const user = await User.findByPk(targetId);
     if (!user) return res.status(404).json({ message: "User not found" });
@@ -133,6 +134,7 @@ const updateUser = async (req, res) => {
     if (firstname) user.firstname = firstname;
     if (lastname)  user.lastname  = lastname;
     if (email)     user.email     = email;
+    if (phone)     user.phone     = phone;
     if (role)      user.role      = role;
     if (password)  user.password  = await bcrypt.hash(password, 10);
 
@@ -153,7 +155,7 @@ const updateUser = async (req, res) => {
 const updateProfile = async (req, res) => {
   try {
     const { id } = req.user;
-    const { firstname, lastname, email, password, currentPassword } = req.body;
+    const { firstname, lastname, email, password, currentPassword ,phone} = req.body;
 
     const user = await User.findByPk(id);
     if (!user) return res.status(404).json({ message: "User not found" });
@@ -177,6 +179,7 @@ const updateProfile = async (req, res) => {
     if (firstname) user.firstname = firstname;
     if (lastname)  user.lastname  = lastname;
     if (email)     user.email     = email;
+    if (phone)     user.phone     = phone;
     if (password)  user.password  = await bcrypt.hash(password, 10);
 
     await user.save();

@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs');
 const { User } = require('../models');
-const jwt =require('jsonwebtoken')
+const jwt = require('jsonwebtoken')
 const SECRET_KEY = process.env.SECRET_KEY;
 const crypto = require("crypto");
 const sendVerificationEmail = require("../utils/sendEmail");
@@ -8,10 +8,17 @@ const sendVerificationEmail = require("../utils/sendEmail");
 
 const register = async (req, res) => {
   try {
-    const { firstname, lastname, email, password } = req.body;
+    const {
+      firstname, lastname,
+      email, password, phone
+    } = req.body;
+
+
+
     const hashedPassword = await bcrypt.hash(password, 10);
     const role = req.body.role || "parent";
     const activate = req.body.activate || false;
+
     // check if user exists
     const existingUser = await User.findOne({
       where: { email }
@@ -19,23 +26,44 @@ const register = async (req, res) => {
 
     if (existingUser) {
       return res.status(400).json({
-        message: "User already exists"
+        message: "Cet email est déjà utilisé."
       });
     }
+    const token = crypto.randomBytes(32).toString("hex");
+    console.log("Generating token:", token);
 
     // create user
     const user = await User.create({
-     firstname,
-     lastname,
-     email,
-     password:hashedPassword,
-     role,
-     activate
+      firstname,
+      lastname,
+      email,
+      password: hashedPassword,
+      phone,
+      role,
+      activate,
+      verificationToken: token,
+      verificationTokenExpiry: new Date(Date.now() + 24 * 60 * 60 * 1000)
     });
 
+    console.log("User created with token:", user.verificationToken);
+    console.log("User data:", user.toJSON());
+
+    // Send verification email
+    try {
+      await sendVerificationEmail(email, token);
+    } catch (emailErr) {
+      console.error("Failed to send verification email:", emailErr);
+      // We still created the user, but noted the email failed
+    }
+
     res.status(201).json({
-      message: "User created successfully",
-      user
+      message: "Utilisateur créé avec succès. Veuillez vérifier votre email.",
+      user: {
+        id: user.id,
+        email: user.email,
+        firstname: user.firstname,
+        lastname: user.lastname
+      }
     });
 
   } catch (err) {
@@ -61,7 +89,7 @@ const sendEmailVerification = async (req, res) => {
 
     const token = crypto.randomBytes(32).toString("hex");
     user.verificationToken = token;
-    user.verificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);  
+    user.verificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
     await user.save();
 
     await sendVerificationEmail(email, token);
@@ -73,11 +101,13 @@ const sendEmailVerification = async (req, res) => {
   }
 };
 
+
 const verifyEmail = async (req, res) => {
   try {
-    const { token } = req.query;
+    const { token: verificationToken } = req.query;
 
-    const user = await User.findOne({ where: { verificationToken: token } });
+    const user = await User.findOne({ where: { verificationToken } });
+
 
     if (!user) {
       return res.status(400).json({ message: "Invalid token" });
@@ -92,14 +122,28 @@ const verifyEmail = async (req, res) => {
     user.verificationTokenExpiry = null;
     await user.save();
 
-    res.status(200).json({ message: "Email verified successfully" });
+    // Generate JWT token so user is automatically "logged in" after verification
+    const token = jwt.sign(
+      { id: user.id, role: user.role },
+      SECRET_KEY,
+      { expiresIn: "7d" }
+    );
+
+    const { password: _, ...userWithoutPassword } = user.toJSON();
+
+    // Redirect to frontend enrollment page with success status, token and user data
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    const userData = encodeURIComponent(JSON.stringify(userWithoutPassword));
+    res.redirect(`${frontendUrl}/auth/enrollment?verified=true&token=${token}&user=${userData}`);
+
+
 
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 };
 
- 
+
 const login = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -123,8 +167,8 @@ const login = async (req, res) => {
 
     // 4. generate token
     const token = jwt.sign(
-      { id: user.id, role: user.role },     
-     SECRET_KEY,             
+      { id: user.id, role: user.role },
+      SECRET_KEY,
       { expiresIn: "7d" }
     );
 
@@ -141,4 +185,5 @@ const login = async (req, res) => {
   }
 };
 
-module.exports = { register,login, sendEmailVerification, verifyEmail };
+
+module.exports = { register, login, sendEmailVerification, verifyEmail };

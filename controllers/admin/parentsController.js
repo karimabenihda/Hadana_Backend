@@ -24,7 +24,7 @@ const getAllParents = async (req, res) => {
       include: [
         {
           model: User,
-          attributes: ["id", "firstname", "lastname", "email", "role", "activate"],
+          attributes: ["id", "firstname", "lastname", "email", "phone", "role", "activate"],
           where: userWhere,
           required: !!search,
         },
@@ -65,7 +65,7 @@ const getParentById = async (req, res) => {
       include: [
         {
           model: User,
-          attributes: ["id", "firstname", "lastname", "email", "role", "activate", "createdAt"],
+          attributes: ["id", "firstname", "lastname", "email", "phone", "role", "activate", "createdAt"],
         },
         {
           model: Child,
@@ -114,6 +114,7 @@ const createParent = async (req, res) => {
       lastname,
       email,
       password: hashedPassword,
+      phone,
       role: "parent",
       activate: true,
     });
@@ -155,6 +156,7 @@ const updateParent = async (req, res) => {
         ...(firstname && { firstname }),
         ...(lastname && { lastname }),
         ...(email && { email }),
+        ...(phone && { phone }),
         ...(activate !== undefined && { activate }),
       });
     }

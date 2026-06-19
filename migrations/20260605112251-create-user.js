@@ -21,6 +21,9 @@ module.exports = {
       password: {
         type: Sequelize.STRING
       },
+      phone: {
+        type: Sequelize.STRING
+      },
       role: {
         type: Sequelize.ENUM('admin', 'parent', 'educator', 'child')
       },

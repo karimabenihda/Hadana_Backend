@@ -88,8 +88,14 @@ router.delete("/salles/:id",         salles.deleteSalle);
 router.patch ("/salles/:id/status",  salles.updateSalleStatus);
 
 // ─────────────────────────────────────────────────────────────────────────────
-// TARIFICATIONS (Class Levels / Pricing)
+// LEVELS (Class Levels / Tarifications)
 // ─────────────────────────────────────────────────────────────────────────────
+router.get   ("/levels",           tarifications.getAllTarifications);
+router.post  ("/levels",           tarifications.createTarification);
+router.get   ("/levels/:id",       tarifications.getTarificationById);
+router.put   ("/levels/:id",       tarifications.updateTarification);
+router.delete("/levels/:id",       tarifications.deleteTarification);
+
 router.get   ("/tarifications",      tarifications.getAllTarifications);
 router.post  ("/tarifications",      tarifications.createTarification);
 router.get   ("/tarifications/:id",  tarifications.getTarificationById);

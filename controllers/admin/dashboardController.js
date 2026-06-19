@@ -32,6 +32,7 @@ const getStats = async (req, res) => {
       pendingInvoices,
       todayAbsences,
       newUsersThisMonth,
+      groupsPerLevel,
     ] = await Promise.all([
       User.count(),
       Child.count(),
@@ -70,6 +71,14 @@ const getStats = async (req, res) => {
           },
         },
       }),
+
+      // Total groups per level
+      Group.findAll({
+        attributes: ["classLevelId", [fn("COUNT", col("id")), "count"]],
+        include: [{ model: ClassLevel, attributes: ["label"] }],
+        group: ["classLevelId", "ClassLevel.id"],
+        raw: true,
+      }),
     ]);
 
     return res.status(200).json({
@@ -93,6 +102,7 @@ const getStats = async (req, res) => {
           totalRevenue: totalRevenue || 0,
           pendingInvoices,
         },
+        groupsPerLevel,
       },
     });
   } catch (error) {
