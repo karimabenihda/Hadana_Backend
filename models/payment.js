@@ -2,9 +2,6 @@
 const {
   Model
 } = require('sequelize');
-const Parent=require('./parent');
-const Child=require('./child');
-const Invoice=require('./invoice')
 
 module.exports = (sequelize, DataTypes) => {
   class Payment extends Model {

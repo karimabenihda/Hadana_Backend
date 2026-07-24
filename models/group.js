@@ -9,7 +9,7 @@ module.exports = (sequelize, DataTypes) => {
       Group.belongsTo(models.ClassLevel, { foreignKey: 'classLevelId' });
       Group.belongsTo(models.Room, { foreignKey: 'roomId' });
       Group.hasMany(models.Planning, { foreignKey: 'groupId' });
-      Group.belongsToMany(models.Educator, { through: 'EducatorGroups' });
+      Group.belongsToMany(models.Educator, { through: models.EducatorGroup, foreignKey: 'groupId', otherKey: 'educatorId' });
     }
   }
   Group.init({

@@ -12,8 +12,11 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   Educator.init({
-    userId: DataTypes.INTEGER,
-     phone: DataTypes.STRING,
+    userId: {
+      type: DataTypes.INTEGER,
+      primaryKey: true,
+    },
+    phone: DataTypes.STRING,
     birthDate:DataTypes.DATE,
     speciality: DataTypes.STRING,
     salary: DataTypes.DECIMAL,

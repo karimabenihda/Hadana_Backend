@@ -2,8 +2,6 @@
 const {
   Model
 } = require('sequelize');
-const Child = require('./child');
-const Group = require('./group');
 
 module.exports = (sequelize, DataTypes) => {
   class ClassLevel extends Model {

@@ -130,8 +130,47 @@ const sendRejectionEmail = async (email, childName, reason) => {
   });
 };
 
+const sendEducatorWelcomeEmail = async (email, password, name) => {
+  await transporter.sendMail({
+    from: `"Hadana Admin" <${process.env.SMTP_USER}>`,
+    to: email,
+    subject: "Bienvenue dans l'équipe Hadana - Vos accès",
+    html: `
+      <!DOCTYPE html>
+      <html>
+      <head><meta charset="utf-8"></head>
+      <body style="margin: 0; padding: 0; background-color: #f7f9fc;">
+        <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; color: #333333; background-color: #ffffff; border-radius: 12px; margin-top: 40px;">
+          <div style="text-align: center; padding-bottom: 30px;">
+             <h1 style="margin: 0; font-size: 32px; font-weight: 800;">
+              <span style="color: #F48299;">H</span><span style="color: #FFC740;">a</span><span style="color: #3BA172;">d</span><span style="color: #5E9CEF;">a</span><span style="color: #F48299;">n</span><span style="color: #FFC740;">a</span>
+            </h1>
+          </div>
+          <div style="padding: 20px; line-height: 1.6;">
+            <h2>Bienvenue ${name} !</h2>
+            <p>Votre compte éducateur a été créé avec succès par l'administration.</p>
+            <p>Voici vos identifiants pour vous connecter à votre espace professionnel :</p>
+            <div style="background-color: #f1f5f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
+              <p style="margin: 5px 0;"><strong>Email :</strong> ${email}</p>
+              <p style="margin: 5px 0;"><strong>Mot de passe :</strong> ${password}</p>
+            </div>
+            <p>Vous pouvez vous connecter ici :</p>
+            <div style="text-align: center; margin: 30px 0;">
+              <a href="${process.env.FRONTEND_URL}/auth/login" style="background-color: #5E9CEF; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: 600;">Se connecter</a>
+            </div>
+            <p>Pour des raisons de sécurité, nous vous conseillons de changer votre mot de passe dès votre première connexion.</p>
+            <p>Cordialement,<br>L'équipe Hadana</p>
+          </div>
+        </div>
+      </body>
+      </html>
+    `,
+  });
+};
+
 module.exports = {
   sendVerificationEmail,
   sendApprovalEmail,
-  sendRejectionEmail
+  sendRejectionEmail,
+  sendEducatorWelcomeEmail
 };

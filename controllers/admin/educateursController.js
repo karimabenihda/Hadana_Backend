@@ -92,6 +92,8 @@ const getEducateurById = async (req, res) => {
   }
 };
 
+const { sendEducatorWelcomeEmail } = require("../../utils/sendEmail");
+
 // ──────────────────────────────────────────────────────────────────────────────
 // POST /api/admin/educateurs
 // Creates a User with role 'educator' and a linked Educator profile
@@ -147,9 +149,17 @@ const createEducateur = async (req, res) => {
       image,
     });
 
+    // Send welcome email with credentials
+    try {
+      await sendEducatorWelcomeEmail(email, password, `${firstname} ${lastname}`);
+    } catch (mailError) {
+      console.error("Failed to send welcome email:", mailError);
+      // We don't fail the whole request if only the email fails, but we log it
+    }
+
     return res.status(201).json({
       success: true,
-      message: "Éducateur créé avec succès",
+      message: "Éducateur créé avec succès (Email envoyé)",
       data: { user, educatorProfile },
     });
   } catch (error) {

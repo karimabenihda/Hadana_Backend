@@ -45,6 +45,12 @@ const register = async (req, res) => {
       verificationTokenExpiry: new Date(Date.now() + 24 * 60 * 60 * 1000)
     });
 
+    // ✅ Emit Socket.io event for real-time dashboard update
+    const { io } = require("../index");
+    if (io) {
+      io.emit("dashboard_update", { type: "NEW_USER", user: { firstname, lastname, role } });
+    }
+
     console.log("User created with token:", user.verificationToken);
     console.log("User data:", user.toJSON());
 

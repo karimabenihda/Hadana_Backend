@@ -81,7 +81,7 @@ const getAbsenceStats = async (req, res) => {
       }),
       Absence.findAll({
         attributes: [
-          [fn("DATE_FORMAT", col("date"), "%Y-%m"), "month"],
+          [fn("TO_CHAR", col("date"), "YYYY-MM"), "month"],
           [fn("COUNT", col("id")), "count"],
         ],
         where: {
@@ -89,7 +89,7 @@ const getAbsenceStats = async (req, res) => {
             [Op.gte]: new Date(new Date().setMonth(new Date().getMonth() - 6)),
           },
         },
-        group: [literal("month")],
+        group: [fn("TO_CHAR", col("date"), "YYYY-MM")],
         order: [[literal("month"), "ASC"]],
         raw: true,
       }),

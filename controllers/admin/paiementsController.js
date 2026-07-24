@@ -87,7 +87,7 @@ const getPaiementStats = async (req, res) => {
         Payment.count({ where: { status: "failed" } }),
         Payment.findAll({
           attributes: [
-            [fn("DATE_FORMAT", col("paymentDate"), "%Y-%m"), "month"],
+            [fn("TO_CHAR", col("paymentDate"), "YYYY-MM"), "month"],
             [fn("SUM", col("amount")), "total"],
             [fn("COUNT", col("id")), "count"],
           ],
@@ -96,7 +96,7 @@ const getPaiementStats = async (req, res) => {
               [Op.gte]: new Date(new Date().setMonth(new Date().getMonth() - 6)),
             },
           },
-          group: [literal("month")],
+          group: [fn("TO_CHAR", col("paymentDate"), "YYYY-MM")],
           order: [[literal("month"), "ASC"]],
           raw: true,
         }),
@@ -178,6 +178,12 @@ const createPaiement = async (req, res) => {
         : "pending";
 
     await invoice.update({ paidAmount: totalPaid, status: newStatus });
+
+    // ✅ Emit Socket.io event for real-time dashboard update (financials)
+    const { io } = require("../../index");
+    if (io) {
+      io.emit("dashboard_update", { type: "NEW_PAYMENT", amount, invoiceId });
+    }
 
     return res.status(201).json({
       success: true,

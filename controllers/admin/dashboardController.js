@@ -74,9 +74,9 @@ const getStats = async (req, res) => {
 
       // Total groups per level
       Group.findAll({
-        attributes: ["classLevelId", [fn("COUNT", col("id")), "count"]],
+        attributes: ["classLevelId", [fn("COUNT", col("Group.id")), "count"]],
         include: [{ model: ClassLevel, attributes: ["label"] }],
-        group: ["classLevelId", "ClassLevel.id"],
+        group: ["classLevelId", "ClassLevel.id", "ClassLevel.label"],
         raw: true,
       }),
     ]);
@@ -124,11 +124,11 @@ const getVisitorStats = async (req, res) => {
 
     const monthlySignups = await User.findAll({
       attributes: [
-        [fn("DATE_FORMAT", col("createdAt"), "%Y-%m"), "month"],
-        [fn("COUNT", col("id")), "count"],
+        [fn("TO_CHAR", col("createdAt"), "YYYY-MM"), "month"],
+        [fn("COUNT", col("User.id")), "count"],
       ],
       where: { createdAt: { [Op.gte]: sixMonthsAgo } },
-      group: [literal("month")],
+      group: [fn("TO_CHAR", col("createdAt"), "YYYY-MM")],
       order: [[literal("month"), "ASC"]],
       raw: true,
     });
@@ -145,8 +145,8 @@ const getVisitorStats = async (req, res) => {
 
     // Children per class level (useful occupancy insight)
     const childrenPerLevel = await Child.findAll({
-      attributes: ["classLevelId", [fn("COUNT", col("id")), "count"]],
-      group: ["classLevelId"],
+      attributes: ["classLevelId", [fn("COUNT", col("Child.id")), "count"]],
+      group: ["classLevelId", "ClassLevel.id", "ClassLevel.label"],
       include: [{ model: ClassLevel, attributes: ["label"] }],
       raw: true,
     });

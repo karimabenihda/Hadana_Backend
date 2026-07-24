@@ -34,44 +34,45 @@ const getAllEnfants = async (req, res) => {
   try {
     const {
       page = 1,
-      limit = 10,
+      limit = 50,
       search = "",
       status,
       groupId,
       classLevelId,
     } = req.query;
 
-    const offset = (parseInt(page) - 1) * parseInt(limit);
+    const offset = (parseInt(page) - 1) * (parseInt(limit) || 50);
 
     const where = {};
-    if (status) where.status = status;
-    if (groupId) where.groupId = groupId;
-    if (classLevelId) where.classLevelId = classLevelId;
+    if (status && status !== 'all') where.status = status;
+    if (groupId && groupId !== 'all') where.groupId = parseInt(groupId);
+    if (classLevelId && classLevelId !== 'all') where.classLevelId = parseInt(classLevelId);
+
+    // Search logic: Name of child or Name of parent
+    const searchWhere = search ? {
+      [Op.or]: [
+        { firstName: { [Op.iLike || Op.like]: `%${search}%` } },
+        { lastName: { [Op.iLike || Op.like]: `%${search}%` } },
+        { "$Parent.User.firstname$": { [Op.iLike || Op.like]: `%${search}%` } },
+        { "$Parent.User.lastname$": { [Op.iLike || Op.like]: `%${search}%` } },
+      ],
+    } : {};
 
     const { count, rows } = await Child.findAndCountAll({
-      where,
+      where: { ...where, ...searchWhere },
       include: [
         { 
           model: Parent, 
-          required: true,
           include: [{ 
             model: User, 
             attributes: ["id", "firstname", "lastname", "email", "phone"],
-            where: search
-              ? {
-                  [Op.or]: [
-                    { firstname: { [Op.like]: `%${search}%` } },
-                    { lastname: { [Op.like]: `%${search}%` } },
-                  ],
-                }
-              : undefined,
           }] 
         },
         { model: Group, attributes: ["id", "name"] },
         { model: ClassLevel, attributes: ["id", "label", "minAge", "maxAge", "pricing"] },
       ],
-      limit: parseInt(limit),
-      offset,
+      limit: parseInt(limit) || 50,
+      offset: offset || 0,
       order: [["createdAt", "DESC"]],
       distinct: true,
     });
@@ -82,13 +83,13 @@ const getAllEnfants = async (req, res) => {
       pagination: {
         total: count,
         page: parseInt(page),
-        limit: parseInt(limit),
-        totalPages: Math.ceil(count / parseInt(limit)),
+        limit: parseInt(limit) || 50,
+        totalPages: Math.ceil(count / (parseInt(limit) || 50)),
       },
     });
   } catch (error) {
-    console.error("getAllEnfants error:", error);
-    return res.status(500).json({ success: false, message: error.message });
+    console.error("❌ getAllEnfants error:", error);
+    return res.status(500).json({ success: false, message: "Erreur lors de la récupération des enfants", error: error.message });
   }
 };
 
@@ -151,6 +152,12 @@ const createEnfant = async (req, res) => {
       doctorContact,
       image,
     });
+
+    // ✅ Emit Socket.io event for real-time dashboard update (new enrollment)
+    const { io } = require("../../index");
+    if (io) {
+      io.emit("dashboard_update", { type: "NEW_ENROLLMENT", child: { firstName: child.firstName, lastName: child.lastName } });
+    }
 
     return res.status(201).json({
       success: true,

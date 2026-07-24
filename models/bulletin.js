@@ -3,8 +3,6 @@ const {
   Model
 } = require('sequelize');
 
-const Child=require('./child')
-const Educator=require('./educator')
 
 module.exports = (sequelize, DataTypes) => {
   class Bulletin extends Model {

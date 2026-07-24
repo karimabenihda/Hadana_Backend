@@ -7,35 +7,35 @@ const bcrypt = require("bcryptjs");
 // ──────────────────────────────────────────────────────────────────────────────
 const getAllParents = async (req, res) => {
   try {
-    const { page = 1, limit = 10, search = "" } = req.query;
-    const offset = (parseInt(page) - 1) * parseInt(limit);
+    const { page = 1, limit = 50, search = "" } = req.query;
+    const offset = (parseInt(page) - 1) * (parseInt(limit) || 50);
 
-    const userWhere = search
+    const searchWhere = search
       ? {
           [Op.or]: [
-            { firstname: { [Op.like]: `%${search}%` } },
-            { lastname: { [Op.like]: `%${search}%` } },
-            { email: { [Op.like]: `%${search}%` } },
+            { "$User.firstname$": { [Op.iLike || Op.like]: `%${search}%` } },
+            { "$User.lastname$": { [Op.iLike || Op.like]: `%${search}%` } },
+            { "$User.email$": { [Op.iLike || Op.like]: `%${search}%` } },
+            { "$Children.firstName$": { [Op.iLike || Op.like]: `%${search}%` } },
+            { "$Children.lastName$": { [Op.iLike || Op.like]: `%${search}%` } },
           ],
         }
       : {};
 
     const { count, rows } = await Parent.findAndCountAll({
+      where: searchWhere,
       include: [
         {
           model: User,
           attributes: ["id", "firstname", "lastname", "email", "phone", "role", "activate"],
-          where: userWhere,
-          required: !!search,
         },
         {
           model: Child,
-          attributes: ["id", "birthDate", "gender", "status"],
-          include: [{ model: User, attributes: ["firstname", "lastname"] }],
+          attributes: ["id", "firstName", "lastName", "birthDate", "gender", "status"],
         },
       ],
-      limit: parseInt(limit),
-      offset,
+      limit: parseInt(limit) || 50,
+      offset: offset || 0,
       order: [["createdAt", "DESC"]],
       distinct: true,
     });
@@ -46,13 +46,13 @@ const getAllParents = async (req, res) => {
       pagination: {
         total: count,
         page: parseInt(page),
-        limit: parseInt(limit),
-        totalPages: Math.ceil(count / parseInt(limit)),
+        limit: parseInt(limit) || 50,
+        totalPages: Math.ceil(count / (parseInt(limit) || 50)),
       },
     });
   } catch (error) {
-    console.error("getAllParents error:", error);
-    return res.status(500).json({ success: false, message: error.message });
+    console.error("❌ getAllParents error:", error);
+    return res.status(500).json({ success: false, message: "Erreur lors de la récupération des parents", error: error.message });
   }
 };
 

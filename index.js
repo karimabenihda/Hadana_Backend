@@ -28,11 +28,19 @@ const io = new Server(server, {
 module.exports.io = io;
 
 // ================= SOCKET =================
+let activeVisitors = 0;
+
 io.on("connection", (socket) => {
-  console.log("User connected:", socket.id);
+  activeVisitors++;
+  // console.log("User connected:", socket.id, "| Total active:", activeVisitors);
+  
+  // Broadcast active visitors count
+  io.emit("active_visitors", activeVisitors);
 
   socket.on("disconnect", () => {
-    console.log("User disconnected:", socket.id);
+    activeVisitors--;
+    console.log("User disconnected:", socket.id, "| Total active:", activeVisitors);
+    io.emit("active_visitors", activeVisitors);
   });
 });
 
@@ -45,7 +53,7 @@ sequelize.authenticate()
 app.use((req, res, next) => {
   res.header("Access-Control-Allow-Origin", "http://localhost:3000");
   res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, Authorization");
-  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, PATCH, OPTIONS");
   if (req.method === "OPTIONS") return res.sendStatus(200);
   next();
 });
